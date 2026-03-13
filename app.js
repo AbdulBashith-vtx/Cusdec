@@ -289,7 +289,10 @@ const validationList = document.getElementById("validationList");
 
 const loadBtn = document.getElementById("btnSample");
 const validateBtn = document.getElementById("btnValidate");
-const nextBtn = document.getElementById("btnNext");
+const resetBtn = document.getElementById("btnReset");
+const downloadMenuBtn = document.getElementById("btnDownloadMenu");
+const downloadMenu = document.getElementById("downloadMenu");
+const downloadPdfBtn = document.getElementById("btnDownloadPdf");
 const downloadBtn = document.getElementById("btnDownload");
 const itemsCsvBtn = document.getElementById("btnItemsCsv");
 const addItemBtn = document.getElementById("btnAddItem");
@@ -297,8 +300,30 @@ const downloadXmlBtn = document.getElementById("btnDownloadXml");
 
 const page1 = document.getElementById("page1");
 const page2 = document.getElementById("page2");
+const tabBar = document.querySelector(".tab-bar");
+const addPageTabBtn = document.getElementById("btnAddPageTab");
+const validationBar = document.querySelector(".validation-bar");
+const addValidationBtn = document.getElementById("btnAddValidation");
+const pagesRoot = document.querySelector(".pages");
+const validationPanel = document.querySelector(".panel");
 
 const storageKey = "cusdecDraft";
+const continuationConfigs = [
+  { pageId: "page2", prefix: "p2", itemPrefixes: ["p2Item2", "p2Item3"], summaryPrefix: "p2Summary" },
+];
+let nextContinuationIndex = 3;
+
+let validationIndex = 1;
+let activeValidationId = "v1";
+const validations = [
+  {
+    id: "v1",
+    label: "Validation 1",
+    data: null,
+    continuationCount: continuationConfigs.length,
+    activePageId: "page1",
+  },
+];
 
 const IM4_TEMPLATE_XML = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <ASYCUDA>
@@ -995,6 +1020,278 @@ function resetItems() {
   });
 }
 
+function resetActivePage() {
+  const activeTab = tabBar.querySelector(".tab.active");
+  const targetId = activeTab ? activeTab.dataset.target : "page1";
+  const pageEl = document.getElementById(targetId);
+  if (!pageEl) return;
+  const inputs = Array.from(pageEl.querySelectorAll("input"));
+  inputs.forEach((input) => {
+    if (input.hasAttribute("readonly")) return;
+    input.value = "";
+  });
+  validationList.innerHTML = "";
+  recalcAll();
+  persistDraft();
+}
+
+function toggleDownloadMenu(forceState) {
+  if (!downloadMenu) return;
+  const shouldOpen =
+    typeof forceState === "boolean" ? forceState : downloadMenu.classList.contains("hidden");
+  downloadMenu.classList.toggle("hidden", !shouldOpen);
+}
+
+function getValidation(id) {
+  return validations.find((validation) => validation.id === id);
+}
+
+function updateValidationTabStates() {
+  if (!validationBar) return;
+  const tabs = Array.from(validationBar.querySelectorAll(".validation-tab"));
+  tabs.forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.validation === activeValidationId);
+  });
+}
+
+function ensureContinuationCount(count) {
+  const desired = Math.max(1, Number(count) || 1);
+  removeExtraContinuationPages();
+  while (continuationConfigs.length < desired) {
+    addContinuationPage();
+  }
+}
+
+function captureActiveValidationState() {
+  const current = getValidation(activeValidationId);
+  if (!current) return;
+  current.data = readFormValues();
+  current.continuationCount = continuationConfigs.length;
+  const activeTab = tabBar.querySelector(".tab.active");
+  current.activePageId = activeTab ? activeTab.dataset.target : "page1";
+}
+
+function loadValidation(validation) {
+  if (!validation) return;
+  ensureContinuationCount(validation.continuationCount);
+  writeFormValues(validation.data || {});
+  const hasItems = validation.data && Array.isArray(validation.data.items) && validation.data.items.length;
+  if (!hasItems) {
+    resetItems();
+    addItemRow();
+  }
+  const targetId = validation.activePageId || "page1";
+  if (document.getElementById(targetId)) {
+    showPage(targetId);
+  } else {
+    showPage("page1");
+  }
+}
+
+function addValidationTab(validation) {
+  if (!validationBar || !validation) return;
+  const btn = document.createElement("button");
+  btn.className = "validation-tab";
+  btn.dataset.validation = validation.id;
+  const labelSpan = document.createElement("span");
+  labelSpan.className = "tab-label";
+  labelSpan.textContent = validation.label;
+  const close = document.createElement("span");
+  close.className = "tab-close";
+  close.setAttribute("role", "button");
+  close.setAttribute("aria-label", `Close ${validation.label}`);
+  close.textContent = "×";
+  btn.appendChild(labelSpan);
+  btn.appendChild(close);
+  validationBar.insertBefore(btn, addValidationBtn);
+}
+
+function addValidation() {
+  captureActiveValidationState();
+  validationIndex += 1;
+  const id = `v${validationIndex}`;
+  const validation = {
+    id,
+    label: `Validation ${validationIndex}`,
+    data: null,
+    continuationCount: 1,
+    activePageId: "page1",
+  };
+  validations.push(validation);
+  addValidationTab(validation);
+  activeValidationId = id;
+  updateValidationTabStates();
+  loadValidation(validation);
+}
+
+function removeValidation(id) {
+  if (validations.length <= 1) return;
+  const idx = validations.findIndex((validation) => validation.id === id);
+  if (idx === -1) return;
+  validations.splice(idx, 1);
+  const tab = validationBar?.querySelector(`.validation-tab[data-validation="${id}"]`);
+  if (tab) tab.remove();
+  if (activeValidationId === id) {
+    const fallback = validations[Math.max(0, idx - 1)] || validations[0];
+    activeValidationId = fallback.id;
+    updateValidationTabStates();
+    loadValidation(fallback);
+  }
+}
+
+function setActiveValidation(id) {
+  if (activeValidationId === id) return;
+  captureActiveValidationState();
+  activeValidationId = id;
+  updateValidationTabStates();
+  loadValidation(getValidation(id));
+}
+
+function setActiveTab(targetId) {
+  const tabs = Array.from(tabBar.querySelectorAll(".tab"));
+  tabs.forEach((btn) => {
+    const isActive = btn.dataset.target === targetId;
+    btn.classList.toggle("active", isActive);
+  });
+}
+
+function showPage(targetId) {
+  page1.classList.toggle("hidden", targetId !== "page1");
+  continuationConfigs.forEach((cfg) => {
+    const pageEl = document.getElementById(cfg.pageId);
+    if (pageEl) pageEl.classList.toggle("hidden", cfg.pageId !== targetId);
+  });
+  setActiveTab(targetId);
+  const target = document.getElementById(targetId);
+  if (target) target.scrollIntoView({ behavior: "smooth" });
+}
+
+function toRoman(num) {
+  const map = [
+    { value: 1000, numeral: "M" },
+    { value: 900, numeral: "CM" },
+    { value: 500, numeral: "D" },
+    { value: 400, numeral: "CD" },
+    { value: 100, numeral: "C" },
+    { value: 90, numeral: "XC" },
+    { value: 50, numeral: "L" },
+    { value: 40, numeral: "XL" },
+    { value: 10, numeral: "X" },
+    { value: 9, numeral: "IX" },
+    { value: 5, numeral: "V" },
+    { value: 4, numeral: "IV" },
+    { value: 1, numeral: "I" },
+  ];
+  let result = "";
+  let remaining = Math.max(1, Math.floor(num));
+  map.forEach((entry) => {
+    while (remaining >= entry.value) {
+      result += entry.numeral;
+      remaining -= entry.value;
+    }
+  });
+  return result;
+}
+
+function renumberContinuationDisplays() {
+  continuationConfigs.forEach((cfg, index) => {
+    const displayNum = index + 2;
+    const tab = tabBar.querySelector(`.tab[data-target="${cfg.pageId}"]`);
+    if (tab) {
+      const label = tab.querySelector(".tab-label");
+      if (label) label.textContent = `CUSDEC ${toRoman(displayNum)}`;
+      const close = tab.querySelector(".tab-close");
+      if (close) close.setAttribute("aria-label", `Close CUSDEC ${toRoman(displayNum)}`);
+    }
+    const pageEl = document.getElementById(cfg.pageId);
+    const heading = pageEl ? pageEl.querySelector("h1") : null;
+    if (heading) {
+      heading.textContent = `CUSDEC ${toRoman(displayNum)}`;
+    }
+  });
+}
+
+function registerDynamicFields(container) {
+  const inputs = Array.from(container.querySelectorAll("input[id]"));
+  inputs.forEach((input) => {
+    if (!(input.id in fields)) {
+      fields[input.id] = "";
+    }
+    input.addEventListener("input", () => {
+      recalcAll();
+      persistDraft();
+    });
+  });
+}
+
+function addTabButton(label, targetId) {
+  const btn = document.createElement("button");
+  btn.className = "tab";
+  btn.dataset.target = targetId;
+  const labelSpan = document.createElement("span");
+  labelSpan.className = "tab-label";
+  labelSpan.textContent = label;
+  const close = document.createElement("span");
+  close.className = "tab-close";
+  close.setAttribute("role", "button");
+  close.setAttribute("aria-label", `Close ${label}`);
+  close.textContent = "×";
+  btn.appendChild(labelSpan);
+  btn.appendChild(close);
+  if (addPageTabBtn && addPageTabBtn.parentElement === tabBar) {
+    tabBar.insertBefore(btn, addPageTabBtn);
+  } else {
+    tabBar.appendChild(btn);
+  }
+}
+
+function updateContinuationPageClone(clone, pageId, prefix, displayNumber) {
+  clone.id = pageId;
+  clone.classList.add("hidden");
+  const heading = clone.querySelector("h1");
+  if (heading) {
+    heading.textContent = `CUSDEC ${toRoman(displayNumber)}`;
+  }
+  const inputs = Array.from(clone.querySelectorAll("input[id]"));
+  inputs.forEach((input) => {
+    input.value = "";
+    input.id = input.id.replace(/^p2/, prefix);
+  });
+}
+
+function addContinuationPage() {
+  const pageNumber = nextContinuationIndex;
+  const displayNumber = continuationConfigs.length + 2;
+  const pageId = `page${pageNumber}`;
+  const prefix = `p${pageNumber}`;
+  const clone = page2.cloneNode(true);
+  updateContinuationPageClone(clone, pageId, prefix, displayNumber);
+  pagesRoot.insertBefore(clone, validationPanel);
+  registerDynamicFields(clone);
+  continuationConfigs.push({
+    pageId,
+    prefix,
+    itemPrefixes: [`${prefix}Item2`, `${prefix}Item3`],
+    summaryPrefix: `${prefix}Summary`,
+  });
+  addTabButton(`CUSDEC ${toRoman(displayNumber)}`, pageId);
+  nextContinuationIndex += 1;
+  renumberContinuationDisplays();
+  showPage(`page${pageNumber}`);
+}
+
+function removeExtraContinuationPages() {
+  continuationConfigs.slice(1).forEach((cfg) => {
+    const pageEl = document.getElementById(cfg.pageId);
+    if (pageEl) pageEl.remove();
+    const tab = tabBar.querySelector(`.tab[data-target="${cfg.pageId}"]`);
+    if (tab) tab.remove();
+  });
+  continuationConfigs.splice(1);
+  nextContinuationIndex = 3;
+  renumberContinuationDisplays();
+}
+
 function readItems() {
   const rows = Array.from(itemContainer.querySelectorAll(".items-row"));
   return rows
@@ -1134,32 +1431,21 @@ function updatePage2ItemTaxes(prefix, count) {
   );
 }
 
-function updateSummaryTaxes() {
-  const itemTaxRows = [
-    "p2Item2Tax1",
-    "p2Item2Tax2",
-    "p2Item2Tax3",
-    "p2Item2Tax4",
-    "p2Item3Tax1",
-    "p2Item3Tax2",
-    "p2Item3Tax3",
-    "p2Item3Tax4",
-    "p2Item3Tax5",
-  ].map((prefix) => ({
+function updateSummaryTaxesFor(summaryPrefix, itemTaxPrefixes) {
+  const itemTaxRows = itemTaxPrefixes.map((prefix) => ({
     type: getInput(`${prefix}Type`)?.value.trim() || "",
     base: parseNumber(getInput(`${prefix}Base`)?.value || ""),
     amount: parseNumber(getInput(`${prefix}Amount`)?.value || ""),
   }));
 
-  const summaryRows = [
-    { typeId: "p2SummaryType1", baseId: "p2SummaryBase1", amountId: "p2SummaryAmount1" },
-    { typeId: "p2SummaryType2", baseId: "p2SummaryBase2", amountId: "p2SummaryAmount2" },
-    { typeId: "p2SummaryType3", baseId: "p2SummaryBase3", amountId: "p2SummaryAmount3" },
-    { typeId: "p2SummaryType4", baseId: "p2SummaryBase4", amountId: "p2SummaryAmount4" },
-    { typeId: "p2SummaryType5", baseId: "p2SummaryBase5", amountId: "p2SummaryAmount5" },
-    { typeId: "p2SummaryType6", baseId: "p2SummaryBase6", amountId: "p2SummaryAmount6" },
-    { typeId: "p2SummaryType7", baseId: "p2SummaryBase7", amountId: "p2SummaryAmount7" },
-  ];
+  const summaryRows = Array.from({ length: 7 }, (_, idx) => {
+    const i = idx + 1;
+    return {
+      typeId: `${summaryPrefix}Type${i}`,
+      baseId: `${summaryPrefix}Base${i}`,
+      amountId: `${summaryPrefix}Amount${i}`,
+    };
+  });
 
   let totalBase = 0;
   let totalAmount = 0;
@@ -1180,15 +1466,34 @@ function updateSummaryTaxes() {
     totalAmount += amountSum;
   });
 
-  setInputValue("p2SummaryTotalBase", totalBase ? totalBase.toFixed(2) : "");
-  setInputValue("p2SummaryTotalAmount", totalAmount ? totalAmount.toFixed(2) : "");
+  setInputValue(`${summaryPrefix}TotalBase`, totalBase ? totalBase.toFixed(2) : "");
+  setInputValue(`${summaryPrefix}TotalAmount`, totalAmount ? totalAmount.toFixed(2) : "");
+}
+
+function updateSummaryTaxes() {
+  continuationConfigs.forEach((cfg) => {
+    const itemTaxPrefixes = [
+      `${cfg.itemPrefixes[0]}Tax1`,
+      `${cfg.itemPrefixes[0]}Tax2`,
+      `${cfg.itemPrefixes[0]}Tax3`,
+      `${cfg.itemPrefixes[0]}Tax4`,
+      `${cfg.itemPrefixes[1]}Tax1`,
+      `${cfg.itemPrefixes[1]}Tax2`,
+      `${cfg.itemPrefixes[1]}Tax3`,
+      `${cfg.itemPrefixes[1]}Tax4`,
+      `${cfg.itemPrefixes[1]}Tax5`,
+    ];
+    updateSummaryTaxesFor(cfg.summaryPrefix, itemTaxPrefixes);
+  });
 }
 
 function recalcAll() {
   updateTotals();
   updatePage1Taxes();
-  updatePage2ItemTaxes("p2Item2", 4);
-  updatePage2ItemTaxes("p2Item3", 5);
+  continuationConfigs.forEach((cfg) => {
+    updatePage2ItemTaxes(cfg.itemPrefixes[0], 4);
+    updatePage2ItemTaxes(cfg.itemPrefixes[1], 5);
+  });
   updateSummaryTaxes();
 }
 
@@ -1442,6 +1747,30 @@ function loadSample() {
         lineValue: "1105.18",
       },
     ],
+    p2Declaration: "IM4",
+    p2Pages: "02 02",
+    p2ConsigneeName: "BAIRAHA FARMS PLC",
+    p2ConsigneeAddress: "407 GALLE ROAD COLOMBO-03",
+    p2ConsigneeTin: "1040433057000",
+    p2Item2Marks: "BX-221",
+    p2Item2No: "2/3",
+    p2Item2Hs: "85014010",
+    p2Item2Origin: "SG",
+    p2Item2Gross: "0.80",
+    p2Item2Net: "0.72",
+    p2Item2Price: "3800.00",
+    p2Item2Value: "3800.00",
+    p2Item3Marks: "BX-222",
+    p2Item3No: "3/3",
+    p2Item3Hs: "40169990",
+    p2Item3Origin: "SG",
+    p2Item3Gross: "1.20",
+    p2Item3Net: "1.05",
+    p2Item3Price: "5200.00",
+    p2Item3Value: "5200.00",
+    p2SummaryType1: "PAL",
+    p2SummaryType2: "VAT",
+    p2SummaryType3: "SSL",
   };
   writeFormValues(sample);
   persistDraft();
@@ -1468,30 +1797,20 @@ validateBtn.addEventListener("click", () => {
   renderValidation(issues);
 });
 
-nextBtn.addEventListener("click", () => {
-  const data = readFormValues();
-  const issues = validate(data);
-  renderValidation(issues);
-  if (issues.length) {
-    return;
-  }
-  page1.classList.add("hidden");
-  page2.classList.remove("hidden");
-  page2.scrollIntoView({ behavior: "smooth" });
-});
-
 downloadBtn.addEventListener("click", () => {
   const data = readFormValues();
   const issues = validate(data);
   renderValidation(issues);
   const payload = JSON.stringify(data, null, 2);
   download("cusdec-draft.json", payload);
+  toggleDownloadMenu(false);
 });
 
 itemsCsvBtn.addEventListener("click", () => {
   const data = readFormValues();
   const csv = toCsv(data.items);
   download("cusdec-items.csv", csv);
+  toggleDownloadMenu(false);
 });
 
 downloadXmlBtn.addEventListener("click", () => {
@@ -1500,9 +1819,93 @@ downloadXmlBtn.addEventListener("click", () => {
   renderValidation(issues);
   const xml = buildIm4Xml(data);
   download("cusdec-im4.xml", xml);
+  toggleDownloadMenu(false);
 });
 
 loadBtn.addEventListener("click", loadSample);
+resetBtn.addEventListener("click", resetActivePage);
+downloadMenuBtn.addEventListener("click", () => {
+  toggleDownloadMenu();
+});
+downloadPdfBtn.addEventListener("click", () => {
+  toggleDownloadMenu(false);
+  window.print();
+});
+
+if (addPageTabBtn) {
+  addPageTabBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    addContinuationPage();
+  });
+}
+
+if (validationBar) {
+  validationBar.addEventListener("click", (event) => {
+    const addBtn = event.target.closest("#btnAddValidation");
+    if (addBtn) {
+      addValidation();
+      return;
+    }
+    const close = event.target.closest(".tab-close");
+    if (close) {
+      event.preventDefault();
+      const tab = close.closest(".validation-tab");
+      if (!tab) return;
+      removeValidation(tab.dataset.validation);
+      return;
+    }
+    const tab = event.target.closest(".validation-tab");
+    if (!tab) return;
+    setActiveValidation(tab.dataset.validation);
+  });
+}
+
+tabBar.addEventListener("click", (event) => {
+  const addBtn = event.target.closest("#btnAddPageTab");
+  if (addBtn) return;
+  const close = event.target.closest(".tab-close");
+  if (close) {
+    event.preventDefault();
+    const tab = close.closest(".tab");
+    if (!tab) return;
+    const targetId = tab.dataset.target;
+    if (targetId === "page1") return;
+    if (targetId === "page2") return;
+    const tabs = Array.from(tabBar.querySelectorAll(".tab"));
+    const currentIndex = tabs.indexOf(tab);
+    const fallbackTab = currentIndex > 0 ? tabs[currentIndex - 1] : tabs[0];
+    const idx = continuationConfigs.findIndex((cfg) => cfg.pageId === targetId);
+    if (idx !== -1) {
+      continuationConfigs.splice(idx, 1);
+    }
+    const pageEl = document.getElementById(targetId);
+    if (pageEl) pageEl.remove();
+    tab.remove();
+    const active = tabBar.querySelector(".tab.active");
+    if (active && active.dataset.target === targetId) {
+      if (fallbackTab) showPage(fallbackTab.dataset.target);
+    }
+    renumberContinuationDisplays();
+    return;
+  }
+  const tab = event.target.closest(".tab");
+  if (!tab) return;
+  showPage(tab.dataset.target);
+});
+
+document.addEventListener("click", (event) => {
+  if (!downloadMenu || !downloadMenuBtn) return;
+  if (downloadMenu.classList.contains("hidden")) return;
+  const isInside = downloadMenu.contains(event.target) || downloadMenuBtn.contains(event.target);
+  if (!isInside) toggleDownloadMenu(false);
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") toggleDownloadMenu(false);
+});
 
 restoreDraft();
 recalcAll();
+updateValidationTabStates();
+setActiveTab("page1");
+renumberContinuationDisplays();

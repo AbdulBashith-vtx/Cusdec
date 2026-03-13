@@ -21,16 +21,42 @@
       <div class="toolbar-actions">
         <button id="btnSample" class="ghost">Load sample data</button>
         <button id="btnValidate" class="ghost">Validate</button>
-        <button id="btnNext" class="primary">Go to Page 2A</button>
-        <button id="btnDownloadXml" class="ghost">Download XML (IM4)</button>
-        <button id="btnDownload" class="ghost">Download CUSDEC JSON</button>
-        <button id="btnItemsCsv" class="ghost">Download Items CSV</button>
+        <button id="btnReset" class="ghost">Reset</button>
+        <div class="dropdown">
+          <button id="btnDownloadMenu" class="ghost">Download</button>
+          <div id="downloadMenu" class="dropdown-menu hidden">
+            <button id="btnDownloadPdf" class="dropdown-item">PDF</button>
+            <button id="btnDownloadXml" class="dropdown-item">XML (IM4)</button>
+            <button id="btnDownload" class="dropdown-item">CUSDEC JSON</button>
+            <button id="btnItemsCsv" class="dropdown-item">Items CSV</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <main class="pages">
+      <nav class="validation-bar" aria-label="Validation navigation">
+        <button class="validation-tab active" data-validation="v1">
+          <span class="tab-label">Validation 1</span>
+          <span class="tab-close" role="button" aria-label="Close Validation 1">×</span>
+        </button>
+        <button id="btnAddValidation" class="validation-add" aria-label="Add validation">
+          +
+        </button>
+      </nav>
+      <nav class="tab-bar" aria-label="Page navigation">
+        <button class="tab active" data-target="page1">
+          <span class="tab-label">CUSDEC I</span>
+          <span class="tab-close" role="button" aria-label="Close CUSDEC I">×</span>
+        </button>
+        <button class="tab" data-target="page2">
+          <span class="tab-label">CUSDEC II</span>
+          <span class="tab-close" role="button" aria-label="Close CUSDEC II">×</span>
+        </button>
+        <button id="btnAddPageTab" class="tab-add" aria-label="Add page">+</button>
+      </nav>
       <section id="page1" class="page simple">
-        <h1>Page 1A</h1>
+        <h1>CUSDEC I</h1>
 
         <section class="section">
           <h2>Header / Declaration</h2>
@@ -522,7 +548,7 @@
       </section>
 
       <section id="page2" class="page simple hidden">
-        <h1>Page 2A (CUSDEC II - Continuation)</h1>
+        <h1>CUSDEC II</h1>
 
         <section class="section">
           <h2>Header / Declaration</h2>
