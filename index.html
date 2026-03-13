@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CUSDEC Draft</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <strong>CUSDEC Draft</strong>
+        <span>Simple two-page flow</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnSample" class="ghost">Load sample data</button>
+        <button id="btnValidate" class="ghost">Validate</button>
+        <button id="btnNext" class="primary">Go to Page 2A</button>
+        <button id="btnDownloadXml" class="ghost">Download XML (IM4)</button>
+        <button id="btnDownload" class="ghost">Download CUSDEC JSON</button>
+        <button id="btnItemsCsv" class="ghost">Download Items CSV</button>
+      </div>
+    </div>
+
+    <main class="pages">
+      <section id="page1" class="page simple">
+        <h1>Page 1A</h1>
+
+        <section class="section">
+          <h2>Header / Declaration</h2>
+          <div class="grid">
+            <label>
+              1. Declaration
+              <input id="declRef" placeholder="CUSDEC/2026/0001" />
+            </label>
+            <label>
+              2. Exporter Name
+              <input id="consignorName" placeholder="Exporter name" />
+            </label>
+            <label>
+              2. Exporter TIN
+              <input id="consignorTin" placeholder="TIN" />
+            </label>
+            <label>
+              Customs Reference Number
+              <input id="customsRef" placeholder="" />
+            </label>
+            <label>
+              3. Forms
+              <input id="forms" placeholder="01 02" />
+            </label>
+            <label>
+              4. Load List
+              <input id="loadList" placeholder="" />
+            </label>
+            <label>
+              5. Items
+              <input id="itemsCount" placeholder="" />
+            </label>
+            <label>
+              6. Total Packages
+              <input id="totalPackages" placeholder="" />
+            </label>
+            <label>
+              7. Declarant Sequence No.
+              <input id="declarantSeq" placeholder="" />
+            </label>
+            <label>
+              Manifest Ref No.
+              <input id="manifestRef" placeholder="" />
+            </label>
+            <label>
+              Exporter Address
+              <input id="consignorAddress" placeholder="Exporter address" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Consignee / Financial Settlement</h2>
+          <div class="grid">
+            <label>
+              8. Consignee Name
+              <input id="consigneeName" placeholder="Consignee name" />
+            </label>
+            <label>
+              8. Consignee TIN
+              <input id="consigneeTin" placeholder="TIN" />
+            </label>
+            <label>
+              Consignee Address
+              <input id="consigneeAddress" placeholder="Consignee address" />
+            </label>
+            <label>
+              9. Person Responsible for Financial Settlement
+              <input id="financialPerson" placeholder="" />
+            </label>
+            <label>
+              9. Financial Settlement Address
+              <input id="financialAddress" placeholder="" />
+            </label>
+            <label>
+              9. Financial Settlement TIN
+              <input id="financialTin" placeholder="" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Countries / Parties</h2>
+          <div class="grid">
+            <label>
+              10. City of Last Consignment / First Destination
+              <input id="cityLastConsignment" placeholder="" />
+            </label>
+            <label>
+              11. Trading Country
+              <input id="tradingCountry" placeholder="SG" />
+            </label>
+            <label>
+              12. Value Details
+              <input id="valueDetails" placeholder="" />
+            </label>
+            <label>
+              13. C.A.P.
+              <input id="cap" placeholder="" />
+            </label>
+            <label>
+              14. Declarant / Representative
+              <input id="declarantName" placeholder="" />
+            </label>
+            <label>
+              14. Declarant TIN
+              <input id="declarantTin" placeholder="" />
+            </label>
+            <label>
+              15. Country of Export
+              <input id="consignorCountry" placeholder="SG" />
+            </label>
+            <label>
+              15A. Ctry. Export Code
+              <input id="exportCountryCode" placeholder="SG" />
+            </label>
+            <label>
+              16. Country of Origin
+              <input id="originCountry" placeholder="SG" />
+            </label>
+            <label>
+              17. Country of Destination
+              <input id="destCountry" placeholder="LK" />
+            </label>
+            <label>
+              17A. Ctry. Dst. Code
+              <input id="destCountryCode" placeholder="LK" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Transport / Financial</h2>
+          <div class="grid">
+            <label>
+              18. Vessel / Flight
+              <input id="carrier" placeholder="SQ0462" />
+            </label>
+            <label>
+              19. Flag
+              <input id="flag" placeholder="" />
+            </label>
+            <label>
+              19. Ctr.
+              <input id="ctr" placeholder="" />
+            </label>
+            <label>
+              20. Delivery Terms
+              <input id="incoterms" placeholder="CIF" />
+            </label>
+            <label>
+              21. Voyage No / Date
+              <input id="voyageNoDate" placeholder="" />
+            </label>
+            <label>
+              22. Currency and Total Amount Invoiced
+              <input id="currency" placeholder="EUR" />
+            </label>
+            <label>
+              23. Exchange Rate
+              <input id="exchangeRate" placeholder="" />
+            </label>
+            <label>
+              24. Nature of Transaction
+              <input id="natureTransaction" placeholder="" />
+            </label>
+            <label>
+              25. Mode of Transport at Border
+              <input id="transportMode" placeholder="" />
+            </label>
+            <label>
+              26. Inland Mode of Transport
+              <input id="inlandMode" placeholder="" />
+            </label>
+            <label>
+              27. Place of Loading
+              <input id="portLoading" placeholder="" />
+            </label>
+            <label>
+              28. Financial & Banking Data (Terms of Payment)
+              <input id="termsPayment" placeholder="" />
+            </label>
+            <label>
+              Bank Code
+              <input id="bankCode" placeholder="" />
+            </label>
+            <label>
+              LC No. / Advanced Payment
+              <input id="lcNo" placeholder="" />
+            </label>
+            <label>
+              28A. Bank Name
+              <input id="bankName" placeholder="" />
+            </label>
+            <label>
+              Branch
+              <input id="bankBranch" placeholder="" />
+            </label>
+            <label>
+              Ref No.
+              <input id="bankRef" placeholder="" />
+            </label>
+            <label>
+              29. Office of Entry / Exit
+              <input id="officeEntry" placeholder="" />
+            </label>
+            <label>
+              30. Location of Goods
+              <input id="locationGoods" placeholder="" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Goods / Item Details</h2>
+          <div class="grid">
+            <label>
+              31. Marks & Numbers / Kind of Packages
+              <input id="marksNumbers" placeholder="" />
+            </label>
+            <label>
+              31. Container Nos
+              <input id="containerNos" placeholder="" />
+            </label>
+            <label>
+              32. Item No
+              <input id="itemNo" placeholder="" />
+            </label>
+            <label>
+              33. Commodity (HS) Code
+              <input id="hsHeader" placeholder="" list="hsCodes" />
+            </label>
+            <label>
+              34. Country of Origin Code
+              <input id="originCode" placeholder="" />
+            </label>
+            <label>
+              35. Gross Mass (Kg)
+              <input id="grossMass" placeholder="" />
+            </label>
+            <label>
+              36. Preference
+              <input id="preference" placeholder="" />
+            </label>
+            <label>
+              37. Procedure Code
+              <input id="procedureCode" placeholder="" />
+            </label>
+            <label>
+              38. Net Mass (Kg)
+              <input id="netMass" placeholder="" />
+            </label>
+            <label>
+              39. Quota
+              <input id="quota" placeholder="" />
+            </label>
+            <label>
+              40. Previous Document / BL / AWB No
+              <input id="previousDoc" placeholder="" />
+            </label>
+            <label>
+              41A. UOM & Qty 1
+              <input id="uomQty1" placeholder="" />
+            </label>
+            <label>
+              41B. UOM & Qty 2
+              <input id="uomQty2" placeholder="" />
+            </label>
+            <label>
+              41C. UOM & Qty 3
+              <input id="uomQty3" placeholder="" />
+            </label>
+            <label>
+              42. Item Price (FOB / CIF)
+              <input id="itemPrice" placeholder="" />
+            </label>
+            <label>
+              43. V.M.
+              <input id="vm" placeholder="" />
+            </label>
+            <label>
+              44. Licence No / DV / DQ
+              <input id="licenceNo" placeholder="" />
+            </label>
+            <label>
+              45. Adjustment
+              <input id="adjustment" placeholder="" />
+            </label>
+            <label>
+              46. Value (NCY)
+              <input id="valueNcy" placeholder="" />
+            </label>
+            <label>
+              A.D.
+              <input id="ad" placeholder="" />
+            </label>
+            <label>
+              Description of Goods
+              <input id="goodsDesc" placeholder="" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Items</h2>
+          <div class="items">
+            <div class="items-header">
+              <h3>Line Items</h3>
+              <button id="btnAddItem" class="ghost">Add item</button>
+            </div>
+            <div class="items-table" id="itemsTable">
+              <div class="items-row header">
+                <span>HS Code</span>
+                <span>Description</span>
+                <span>Qty</span>
+                <span>UOM</span>
+                <span>Unit Price</span>
+                <span>Line Value</span>
+                <span>Action</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>47. Taxes</h2>
+          <div class="tax-table">
+            <div class="tax-row header">
+              <span>(1) Type</span>
+              <span>(2) Tax Base</span>
+              <span>(3) Rate</span>
+              <span>(4) Amount</span>
+              <span>(5) MP</span>
+            </div>
+            <div class="tax-row">
+              <input id="tax1Type" placeholder="CID" />
+              <input id="tax1Base" placeholder="" />
+              <input id="tax1Rate" placeholder="" />
+              <input id="tax1Amount" placeholder="" />
+              <input id="tax1Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="tax2Type" placeholder="PAL" />
+              <input id="tax2Base" placeholder="" />
+              <input id="tax2Rate" placeholder="" />
+              <input id="tax2Amount" placeholder="" />
+              <input id="tax2Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="tax3Type" placeholder="VAT" />
+              <input id="tax3Base" placeholder="" />
+              <input id="tax3Rate" placeholder="" />
+              <input id="tax3Amount" placeholder="" />
+              <input id="tax3Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="tax4Type" placeholder="SSL" />
+              <input id="tax4Base" placeholder="" />
+              <input id="tax4Rate" placeholder="" />
+              <input id="tax4Amount" placeholder="" />
+              <input id="tax4Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="taxTotalLabel" placeholder="Total" />
+              <input id="taxTotalBase" placeholder="" />
+              <input id="taxTotalRate" placeholder="" />
+              <input id="taxTotalAmount" placeholder="" />
+              <input id="taxTotalMp" placeholder="" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>48-49. Accounting / Warehouse</h2>
+          <div class="grid">
+            <label>
+              48. A.C. Number
+              <input id="acNumber" placeholder="" />
+            </label>
+            <label>
+              49. Identification of Warehouse & Period
+              <input id="warehouse" placeholder="" />
+            </label>
+          </div>
+          <div class="grid">
+            <label>
+              Mode of Payment
+              <input id="modePayment" placeholder="" />
+            </label>
+            <label>
+              Assessment Number
+              <input id="assessmentNumber" placeholder="" />
+            </label>
+            <label>
+              Receipt Number
+              <input id="receiptNumber" placeholder="" />
+            </label>
+            <label>
+              Guarantee
+              <input id="guarantee" placeholder="" />
+            </label>
+            <label>
+              Total Fees (Rs.)
+              <input id="totalFees" placeholder="" />
+            </label>
+            <label>
+              Total Declaration (Rs.)
+              <input id="totalDeclaration" placeholder="" />
+            </label>
+            <label>
+              Date (Assessment)
+              <input id="assessmentDate" type="date" />
+            </label>
+            <label>
+              Date (Receipt)
+              <input id="receiptDate" type="date" />
+            </label>
+            <label>
+              Date (Guarantee)
+              <input id="guaranteeDate" type="date" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>50. Total Invoice Amount</h2>
+          <div class="grid">
+            <label>
+              Invoice No
+              <input id="invoiceNo" placeholder="INV-2026-042" />
+            </label>
+            <label>
+              Currency
+              <input id="currency2" placeholder="EUR" />
+            </label>
+            <label>
+              Amount
+              <input id="invoiceAmount" placeholder="" />
+            </label>
+            <label>
+              Invoice Date
+              <input id="invoiceDate" type="date" />
+            </label>
+            <label>
+              Freight
+              <input id="freight" type="number" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              Insurance
+              <input id="insurance" type="number" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              Other
+              <input id="otherCharges" type="number" step="0.01" placeholder="0.00" />
+            </label>
+            <label>
+              Total Value
+              <input id="totalValueDisplay" placeholder="0.00" readonly />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>53-54. Declaration</h2>
+          <p class="note">
+            I do hereby confirm that all particulars entered by me or on my behalf in the
+            CusDec and electronically transferred to the Sri Lanka Customs are true & correct,
+            and that the same particulars appear in print form on this document.
+          </p>
+          <div class="grid">
+            <label>
+              Declarant / Exporter / Agent
+              <input id="declarantSignature" placeholder="" />
+            </label>
+            <label>
+              ID Number
+              <input id="declarantId" placeholder="" />
+            </label>
+            <label>
+              Date
+              <input id="declarationDate" type="date" />
+            </label>
+            <label>
+              Declaration Submitted By
+              <input id="declarationSubmittedBy" placeholder="" />
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section id="page2" class="page simple hidden">
+        <h1>Page 2A (CUSDEC II - Continuation)</h1>
+
+        <section class="section">
+          <h2>Header / Declaration</h2>
+          <div class="grid">
+            <label>
+              1. Declaration
+              <input id="p2Declaration" placeholder="IM4" />
+            </label>
+            <label>
+              3. Pages
+              <input id="p2Pages" placeholder="02 02" />
+            </label>
+            <label>
+              4. Lists
+              <input id="p2Lists" placeholder="" />
+            </label>
+            <label>
+              A. Office Use - Manifest
+              <input id="p2Manifest" placeholder="" />
+            </label>
+            <label>
+              Customs Reference Number
+              <input id="p2CustomsRef" placeholder="" />
+            </label>
+            <label>
+              Date
+              <input id="p2OfficeDate" type="date" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>2. Consignee</h2>
+          <div class="grid">
+            <label>
+              Name
+              <input id="p2ConsigneeName" placeholder="Consignee name" />
+            </label>
+            <label>
+              Address
+              <input id="p2ConsigneeAddress" placeholder="Consignee address" />
+            </label>
+            <label>
+              TIN
+              <input id="p2ConsigneeTin" placeholder="TIN" />
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Item 2 (Continuation)</h2>
+          <div class="grid">
+            <label>
+              31. Marks & No of pkgs / Container No(s) / Kind
+              <input id="p2Item2Marks" placeholder="" />
+            </label>
+            <label>
+              32. Item No
+              <input id="p2Item2No" placeholder="2/3" />
+            </label>
+            <label>
+              33. Commodity (HS) Code
+              <input id="p2Item2Hs" placeholder="" />
+            </label>
+            <label>
+              34. Cntry of Origin Code
+              <input id="p2Item2Origin" placeholder="" />
+            </label>
+            <label>
+              35. Gross Mass (KG)
+              <input id="p2Item2Gross" placeholder="" />
+            </label>
+            <label>
+              36. Preference
+              <input id="p2Item2Pref" placeholder="" />
+            </label>
+            <label>
+              37. Procedure Code
+              <input id="p2Item2Proc" placeholder="" />
+            </label>
+            <label>
+              38. Net Mass (KG)
+              <input id="p2Item2Net" placeholder="" />
+            </label>
+            <label>
+              39. Quota
+              <input id="p2Item2Quota" placeholder="" />
+            </label>
+            <label>
+              40. Previous Document / BL / AWB
+              <input id="p2Item2Prev" placeholder="" />
+            </label>
+            <label>
+              41A. UOM & Qty 1
+              <input id="p2Item2Uom1" placeholder="" />
+            </label>
+            <label>
+              41B. UOM & Qty 2
+              <input id="p2Item2Uom2" placeholder="" />
+            </label>
+            <label>
+              41C. UOM & Qty 3
+              <input id="p2Item2Uom3" placeholder="" />
+            </label>
+            <label>
+              42. Item Price (FOB / CIF)
+              <input id="p2Item2Price" placeholder="" />
+            </label>
+            <label>
+              43. V.M.
+              <input id="p2Item2Vm" placeholder="" />
+            </label>
+            <label>
+              44. Licence No / DV / DQ
+              <input id="p2Item2Licence" placeholder="" />
+            </label>
+            <label>
+              44. A.D.
+              <input id="p2Item2Ad" placeholder="" />
+            </label>
+            <label>
+              45. Adjustment
+              <input id="p2Item2Adj" placeholder="" />
+            </label>
+            <label>
+              46. Value (NCY)
+              <input id="p2Item2Value" placeholder="" />
+            </label>
+          </div>
+
+          <div class="tax-table">
+            <div class="tax-row header">
+              <span>(1) Type</span>
+              <span>(2) Tax Base</span>
+              <span>(3) Rate</span>
+              <span>(4) Amount</span>
+              <span>(5) MP</span>
+            </div>
+            <div class="tax-row">
+              <input id="p2Item2Tax1Type" placeholder="CID" />
+              <input id="p2Item2Tax1Base" placeholder="" />
+              <input id="p2Item2Tax1Rate" placeholder="" />
+              <input id="p2Item2Tax1Amount" placeholder="" />
+              <input id="p2Item2Tax1Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item2Tax2Type" placeholder="PAL" />
+              <input id="p2Item2Tax2Base" placeholder="" />
+              <input id="p2Item2Tax2Rate" placeholder="" />
+              <input id="p2Item2Tax2Amount" placeholder="" />
+              <input id="p2Item2Tax2Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item2Tax3Type" placeholder="VAT" />
+              <input id="p2Item2Tax3Base" placeholder="" />
+              <input id="p2Item2Tax3Rate" placeholder="" />
+              <input id="p2Item2Tax3Amount" placeholder="" />
+              <input id="p2Item2Tax3Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item2Tax4Type" placeholder="SSL" />
+              <input id="p2Item2Tax4Base" placeholder="" />
+              <input id="p2Item2Tax4Rate" placeholder="" />
+              <input id="p2Item2Tax4Amount" placeholder="" />
+              <input id="p2Item2Tax4Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item2TaxTotalLabel" placeholder="Total First Item" />
+              <input id="p2Item2TaxTotalBase" placeholder="" />
+              <input id="p2Item2TaxTotalRate" placeholder="" />
+              <input id="p2Item2TaxTotalAmount" placeholder="" />
+              <input id="p2Item2TaxTotalMp" placeholder="" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Item 3 (Continuation)</h2>
+          <div class="grid">
+            <label>
+              31. Marks & No of pkgs / Container No(s) / Kind
+              <input id="p2Item3Marks" placeholder="" />
+            </label>
+            <label>
+              32. Item No
+              <input id="p2Item3No" placeholder="3/3" />
+            </label>
+            <label>
+              33. Commodity (HS) Code
+              <input id="p2Item3Hs" placeholder="" />
+            </label>
+            <label>
+              34. Cntry of Origin Code
+              <input id="p2Item3Origin" placeholder="" />
+            </label>
+            <label>
+              35. Gross Mass (KG)
+              <input id="p2Item3Gross" placeholder="" />
+            </label>
+            <label>
+              36. Preference
+              <input id="p2Item3Pref" placeholder="" />
+            </label>
+            <label>
+              37. Procedure Code
+              <input id="p2Item3Proc" placeholder="" />
+            </label>
+            <label>
+              38. Net Mass (KG)
+              <input id="p2Item3Net" placeholder="" />
+            </label>
+            <label>
+              39. Quota
+              <input id="p2Item3Quota" placeholder="" />
+            </label>
+            <label>
+              40. Previous Document / BL / AWB
+              <input id="p2Item3Prev" placeholder="" />
+            </label>
+            <label>
+              41A. UOM & Qty 1
+              <input id="p2Item3Uom1" placeholder="" />
+            </label>
+            <label>
+              41B. UOM & Qty 2
+              <input id="p2Item3Uom2" placeholder="" />
+            </label>
+            <label>
+              41C. UOM & Qty 3
+              <input id="p2Item3Uom3" placeholder="" />
+            </label>
+            <label>
+              42. Item Price (FOB / CIF)
+              <input id="p2Item3Price" placeholder="" />
+            </label>
+            <label>
+              43. V.M.
+              <input id="p2Item3Vm" placeholder="" />
+            </label>
+            <label>
+              44. Licence No / DV / DQ
+              <input id="p2Item3Licence" placeholder="" />
+            </label>
+            <label>
+              44. A.D.
+              <input id="p2Item3Ad" placeholder="" />
+            </label>
+            <label>
+              45. Adjustment
+              <input id="p2Item3Adj" placeholder="" />
+            </label>
+            <label>
+              46. Value (NCY)
+              <input id="p2Item3Value" placeholder="" />
+            </label>
+          </div>
+
+          <div class="tax-table">
+            <div class="tax-row header">
+              <span>(1) Type</span>
+              <span>(2) Tax Base</span>
+              <span>(3) Rate</span>
+              <span>(4) Amount</span>
+              <span>(5) MP</span>
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3Tax1Type" placeholder="CID" />
+              <input id="p2Item3Tax1Base" placeholder="" />
+              <input id="p2Item3Tax1Rate" placeholder="" />
+              <input id="p2Item3Tax1Amount" placeholder="" />
+              <input id="p2Item3Tax1Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3Tax2Type" placeholder="PAL" />
+              <input id="p2Item3Tax2Base" placeholder="" />
+              <input id="p2Item3Tax2Rate" placeholder="" />
+              <input id="p2Item3Tax2Amount" placeholder="" />
+              <input id="p2Item3Tax2Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3Tax3Type" placeholder="EIC" />
+              <input id="p2Item3Tax3Base" placeholder="" />
+              <input id="p2Item3Tax3Rate" placeholder="" />
+              <input id="p2Item3Tax3Amount" placeholder="" />
+              <input id="p2Item3Tax3Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3Tax4Type" placeholder="VAT" />
+              <input id="p2Item3Tax4Base" placeholder="" />
+              <input id="p2Item3Tax4Rate" placeholder="" />
+              <input id="p2Item3Tax4Amount" placeholder="" />
+              <input id="p2Item3Tax4Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3Tax5Type" placeholder="NBT" />
+              <input id="p2Item3Tax5Base" placeholder="" />
+              <input id="p2Item3Tax5Rate" placeholder="" />
+              <input id="p2Item3Tax5Amount" placeholder="" />
+              <input id="p2Item3Tax5Mp" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2Item3TaxTotalLabel" placeholder="Total Second Item" />
+              <input id="p2Item3TaxTotalBase" placeholder="" />
+              <input id="p2Item3TaxTotalRate" placeholder="" />
+              <input id="p2Item3TaxTotalAmount" placeholder="" />
+              <input id="p2Item3TaxTotalMp" placeholder="" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Summary of Taxes</h2>
+          <div class="tax-table">
+            <div class="tax-row header">
+              <span>(1) Type</span>
+              <span>(2) Tax Base</span>
+              <span>(3) Rate</span>
+              <span>(4) Amount</span>
+              <span>(5) MP</span>
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType1" placeholder="PAL" />
+              <input id="p2SummaryBase1" placeholder="" />
+              <input id="p2SummaryRate1" placeholder="" />
+              <input id="p2SummaryAmount1" placeholder="" />
+              <input id="p2SummaryMp1" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType2" placeholder="VAT" />
+              <input id="p2SummaryBase2" placeholder="" />
+              <input id="p2SummaryRate2" placeholder="" />
+              <input id="p2SummaryAmount2" placeholder="" />
+              <input id="p2SummaryMp2" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType3" placeholder="SSL" />
+              <input id="p2SummaryBase3" placeholder="" />
+              <input id="p2SummaryRate3" placeholder="" />
+              <input id="p2SummaryAmount3" placeholder="" />
+              <input id="p2SummaryMp3" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType4" placeholder="CID" />
+              <input id="p2SummaryBase4" placeholder="" />
+              <input id="p2SummaryRate4" placeholder="" />
+              <input id="p2SummaryAmount4" placeholder="" />
+              <input id="p2SummaryMp4" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType5" placeholder="EIC" />
+              <input id="p2SummaryBase5" placeholder="" />
+              <input id="p2SummaryRate5" placeholder="" />
+              <input id="p2SummaryAmount5" placeholder="" />
+              <input id="p2SummaryMp5" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType6" placeholder="NBT" />
+              <input id="p2SummaryBase6" placeholder="" />
+              <input id="p2SummaryRate6" placeholder="" />
+              <input id="p2SummaryAmount6" placeholder="" />
+              <input id="p2SummaryMp6" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryType7" placeholder="COM/EXM" />
+              <input id="p2SummaryBase7" placeholder="" />
+              <input id="p2SummaryRate7" placeholder="" />
+              <input id="p2SummaryAmount7" placeholder="" />
+              <input id="p2SummaryMp7" placeholder="" />
+            </div>
+            <div class="tax-row">
+              <input id="p2SummaryTotalLabel" placeholder="Total" />
+              <input id="p2SummaryTotalBase" placeholder="" />
+              <input id="p2SummaryTotalRate" placeholder="" />
+              <input id="p2SummaryTotalAmount" placeholder="" />
+              <input id="p2SummaryTotalMp" placeholder="" />
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>53. Signature & Date</h2>
+          <div class="grid">
+            <label>
+              Signature
+              <input id="p2Signature" placeholder="" />
+            </label>
+            <label>
+              Date
+              <input id="p2SignatureDate" type="date" />
+            </label>
+            <label>
+              Job No
+              <input id="p2JobNo" placeholder="" />
+            </label>
+            <label>
+              Origin (S/L)
+              <input id="p2OriginSl" placeholder="" />
+            </label>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel">
+        <h2>Validation Results</h2>
+        <ul id="validationList" class="validation"></ul>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+
+    <datalist id="hsCodes">
+      <option value="84389000"></option>
+      <option value="85014010"></option>
+      <option value="40169990"></option>
+      <option value="8471.30"></option>
+      <option value="8504.40"></option>
+      <option value="87032221"></option>
+    </datalist>
+  </body>
+</html>
